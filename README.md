@@ -1,214 +1,155 @@
-# AI Voice Agents Challenge - Starter Repository
+# Day 2 — Coffee Ordering Voice Agent
 
-Welcome to the **AI Voice Agents Challenge** by [murf.ai](https://murf.ai)!
+> A conversational barista that collects, validates, and saves a complete coffee order through natural voice interaction.
 
-## About the Challenge
+Built for the **Murf AI 10-Day Voice Agents Challenge** using Murf Falcon TTS and LiveKit Agents.
 
-We just launched **Murf Falcon** – the consistently fastest TTS API, and you're going to be among the first to test it out in ways never thought before!
+## Overview
 
-**Build 10 AI Voice Agents over the course of 10 Days** along with help from our devs and the community champs, and win rewards!
+This branch turns the challenge starter into a Cafe Coffee Day-style ordering assistant. The agent guides a customer through an order one question at a time, keeps track of the current selections, validates them against the available menu, and saves the confirmed order as JSON.
 
-### How It Works
+The repository contains both the Python voice-agent backend and a Next.js web client for joining the LiveKit session.
 
-- One task to be provided everyday along with a GitHub repo for reference
-- Build a voice agent with specific personas and skills
-- Post on GitHub and share with the world on LinkedIn!
+## What It Does
 
-## Repository Structure
+- Takes coffee orders through voice or typed chat.
+- Collects the drink, cup size, milk preference, extras, and customer name.
+- Validates selections against a fixed menu before updating the order.
+- Lets the customer add or remove extras and review the current order.
+- Prevents incomplete orders from being submitted.
+- Writes every completed order to a timestamped JSON file.
+- Resets its in-memory state so it is ready for the next customer.
 
-This is a **monorepo** that contains both the backend and frontend for building voice agent applications. It's designed to be your starting point for each day's challenge task.
+## Conversation Flow
 
+1. Welcome the customer.
+2. Ask for a drink.
+3. Collect the size and milk preference.
+4. Add any requested extras or toppings.
+5. Ask for the customer's name.
+6. Read the order back, confirm it, and save it.
+
+Try prompts such as:
+
+- "I'd like a large oat-milk latte."
+- "Add an extra shot and caramel drizzle."
+- "What have you added to my order so far?"
+- "Remove the caramel and place the order for Parth."
+
+## Voice Stack
+
+| Layer | Implementation |
+| --- | --- |
+| Realtime orchestration | LiveKit Agents for Python |
+| Speech to text | Deepgram Nova-3 |
+| Language model | Google Gemini 2.5 Flash |
+| Text to speech | Murf, `en-US-matthew` in Conversation style |
+| Turn handling | Silero VAD and LiveKit multilingual turn detector |
+| Audio cleanup | LiveKit BVC noise cancellation |
+| Web client | Next.js 15, React 19, TypeScript, and Tailwind CSS |
+| Persistence | Local JSON files |
+
+## Project Structure
+
+```text
+.
+├── backend/
+│   ├── src/
+│   │   ├── agent.py          # Barista persona, tools, and voice pipeline
+│   │   └── order_manager.py  # Menu validation, order state, and persistence
+│   ├── orders/               # Example and generated order records
+│   └── pyproject.toml
+├── frontend/                 # LiveKit Next.js voice-agent client
+└── start_app.sh              # Convenience launcher for local development
 ```
-falcon-tdova-nov25-livekit/
-├── backend/          # LiveKit Agents backend with Murf Falcon TTS
-├── frontend/         # React/Next.js frontend for voice interaction
-├── start_app.sh      # Convenience script to start all services
-└── README.md         # This file
-```
 
-### Backend
-
-The backend is based on [LiveKit's agent-starter-python](https://github.com/livekit-examples/agent-starter-python) with modifications to integrate **Murf Falcon TTS** for ultra-fast, high-quality voice synthesis.
-
-**Features:**
-
-- Complete voice AI agent framework using LiveKit Agents
-- Murf Falcon TTS integration for fastest text-to-speech
-- LiveKit Turn Detector for contextually-aware speaker detection
-- Background voice cancellation
-- Integrated metrics and logging
-- Complete test suite with evaluation framework
-- Production-ready Dockerfile
-
-[→ Backend Documentation](./backend/README.md)
-
-### Frontend
-
-The frontend is based on [LiveKit's agent-starter-react](https://github.com/livekit-examples/agent-starter-react), providing a modern, beautiful UI for interacting with your voice agents.
-
-**Features:**
-
-- Real-time voice interaction with LiveKit Agents
-- Camera video streaming support
-- Screen sharing capabilities
-- Audio visualization and level monitoring
-- Light/dark theme switching
-- Highly customizable branding and UI
-
-[→ Frontend Documentation](./frontend/README.md)
-
-## Quick Start
+## Getting Started
 
 ### Prerequisites
 
-Make sure you have the following installed:
+- Python 3.9 or newer
+- [`uv`](https://docs.astral.sh/uv/)
+- Node.js 18 or newer and `pnpm`
+- A LiveKit Cloud project or a local LiveKit server
+- Google, Murf, and Deepgram API keys
 
-- Python 3.9+ with [uv](https://docs.astral.sh/uv/) package manager
-- Node.js 18+ with pnpm
-- [LiveKit CLI](https://docs.livekit.io/home/cli/cli-setup) (optional but recommended)
-- [LiveKit Server](https://docs.livekit.io/home/self-hosting/local/) for local development
-
-### 1. Clone the Repository
+### 1. Clone This Branch
 
 ```bash
-git clone <your-repo-url>
-cd falcon-tdova-nov25-livekit
+git clone --branch main --single-branch https://github.com/Parth-Bisht-227/voice-agent-murf-falcon-10-day-challenge.git
+cd voice-agent-murf-falcon-10-day-challenge
 ```
 
-### 2. Backend Setup
+### 2. Configure the Environment
+
+Create the backend environment file:
+
+```bash
+cp backend/.env.example backend/.env.local
+```
+
+Fill in:
+
+| Variable | Used for |
+| --- | --- |
+| `LIVEKIT_URL` | LiveKit server or Cloud WebSocket URL |
+| `LIVEKIT_API_KEY` | LiveKit project authentication |
+| `LIVEKIT_API_SECRET` | LiveKit project authentication |
+| `GOOGLE_API_KEY` | Gemini LLM |
+| `MURF_API_KEY` | Murf speech synthesis |
+| `DEEPGRAM_API_KEY` | Deepgram speech recognition |
+
+Create `frontend/.env.local` from `frontend/.env.example` and set the same three LiveKit values:
+
+```bash
+cp frontend/.env.example frontend/.env.local
+```
+
+For local development, the included examples use `ws://127.0.0.1:7880`, `devkey`, and `secret`. When using LiveKit Cloud, use the project's `wss://` URL and credentials instead.
+
+### 3. Install Dependencies and Models
 
 ```bash
 cd backend
-
-# Install dependencies
 uv sync
-
-# Copy environment file and configure
-cp .env.example .env.local
-
-# Edit .env.local with your credentials:
-# - LIVEKIT_URL
-# - LIVEKIT_API_KEY
-# - LIVEKIT_API_SECRET
-# - MURF_API_KEY (for Falcon TTS)
-# - GOOGLE_API_KEY (for Gemini LLM)
-# - DEEPGRAM_API_KEY (for Deepgram STT)
-
-# Download required models
 uv run python src/agent.py download-files
-```
 
-For LiveKit Cloud users, you can automatically populate credentials:
-
-```bash
-lk cloud auth
-lk app env -w -d .env.local
-```
-
-### 3. Frontend Setup
-
-```bash
-cd frontend
-
-# Install dependencies
+cd ../frontend
 pnpm install
-
-# Copy environment file and configure
-cp .env.example .env.local
-
-# Edit .env.local with the same LiveKit credentials
+cd ..
 ```
 
-### 4. Run the Application
+### 4. Run the App
 
-#### Install livekit server
-
-```bash
-brew install livekit
-```
-
-You have two options:
-
-#### Option A: Use the convenience script (runs everything)
+Start each service in its own terminal:
 
 ```bash
-# From the root directory
-chmod +x start_app.sh
-./start_app.sh
-```
-
-This will start:
-
-- LiveKit Server (in dev mode)
-- Backend agent (listening for connections)
-- Frontend app (at http://localhost:3000)
-
-#### Option B: Run services individually
-
-```bash
-# Terminal 1 - LiveKit Server
+# Terminal 1 — omit this when using LiveKit Cloud
 livekit-server --dev
+```
 
-# Terminal 2 - Backend Agent
+```bash
+# Terminal 2
 cd backend
 uv run python src/agent.py dev
+```
 
-# Terminal 3 - Frontend
+```bash
+# Terminal 3
 cd frontend
 pnpm dev
 ```
 
-Then open http://localhost:3000 in your browser!
+Open [http://localhost:3000](http://localhost:3000) and start a call. To talk to the backend directly without the web client, run `uv run python src/agent.py console` from `backend/`.
 
-## Daily Challenge Tasks
+## Order Output
 
-Each day, you'll receive a new task that builds upon your voice agent. The tasks will help you:
-
-- Implement different personas and conversation styles
-- Add custom tools and capabilities
-- Integrate with external APIs
-- Build domain-specific agents (customer service, tutoring, etc.)
-- Optimize performance and user experience
-
-**Stay tuned for daily task announcements!**
-
-## Documentation & Resources
-
-- [Murf Falcon TTS Documentation](https://murf.ai/api/docs/text-to-speech/streaming)
-- [LiveKit Agents Documentation](https://docs.livekit.io/agents)
-- [Original Backend Template](https://github.com/livekit-examples/agent-starter-python)
-- [Original Frontend Template](https://github.com/livekit-examples/agent-starter-react)
-
-## Testing
-
-The backend includes a comprehensive test suite:
-
-```bash
-cd backend
-uv run pytest
-```
-
-Learn more about testing voice agents in the [LiveKit testing documentation](https://docs.livekit.io/agents/build/testing/).
-
-## Contributing & Community
-
-This is a challenge repository, but we encourage collaboration and knowledge sharing!
-
-- Share your solutions and learnings on GitHub
-- Post about your progress on LinkedIn
-- Join the [LiveKit Community Slack](https://livekit.io/join-slack)
-- Connect with other challenge participants
+Completed orders are stored under `backend/orders/` when the backend is launched from that directory. Each record includes an order ID, timestamp, customer name, selections, and completion status. This challenge build uses local files rather than a database, payment flow, or production ordering API.
 
 ## License
 
-This project is based on MIT-licensed templates from LiveKit and includes integration with Murf Falcon. See individual LICENSE files in backend and frontend directories for details.
-
-## Have Fun!
-
-Remember, the goal is to learn, experiment, and build amazing voice AI agents. Don't hesitate to be creative and push the boundaries of what's possible with Murf Falcon and LiveKit!
-
-Good luck with the challenge!
+This project builds on the MIT-licensed LiveKit starter projects. See [LICENSE](./LICENSE) for details.
 
 ---
 
-Built for the AI Voice Agents Challenge by murf.ai
+Built by [Parth Bisht](https://github.com/Parth-Bisht-227) for the [Murf AI Voice Agents Challenge](https://murf.ai/).
