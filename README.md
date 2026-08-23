@@ -1,214 +1,152 @@
-# AI Voice Agents Challenge - Starter Repository
+# Day 3 — Daily Wellness Companion
 
-Welcome to the **AI Voice Agents Challenge** by [murf.ai](https://murf.ai)!
+A supportive voice agent for short daily check-ins, built for Day 3 of the
+**Murf AI 10-Day Voice Agents Challenge**.
 
-## About the Challenge
+## Overview
 
-We just launched **Murf Falcon** – the consistently fastest TTS API, and you're going to be among the first to test it out in ways never thought before!
+The companion turns a voice conversation into a structured check-in: it listens
+for mood, energy, and priorities, offers grounded encouragement, and saves a
+recap for future sessions. It supports reflection and planning, not medical advice.
 
-**Build 10 AI Voice Agents over the course of 10 Days** along with help from our devs and the community champs, and win rewards!
+## What It Does
 
-### How It Works
+- Conducts a warm, one-question-at-a-time wellness check-in.
+- Records a free-form mood and an optional 1–10 mood score.
+- Captures the user's current energy level.
+- Keeps up to three practical objectives for the day.
+- Suggests small, approachable actions such as short breaks or five-minute walks.
+- Summarizes and saves completed check-ins to a local JSON history.
+- References the latest check-in and summarizes recent entries for continuity.
+- Supports real-time voice, chat, and transcripts through the LiveKit web client.
 
-- One task to be provided everyday along with a GitHub repo for reference
-- Build a voice agent with specific personas and skills
-- Post on GitHub and share with the world on LinkedIn!
+## Conversation Flow
 
-## Repository Structure
+1. The companion opens a short check-in and may reference the latest saved entry.
+2. It asks how the user is feeling and records the response.
+3. It asks about energy, then collects one to three objectives.
+4. The user confirms that the check-in is complete.
+5. The agent reads back a brief recap and appends it to the wellness log.
 
-This is a **monorepo** that contains both the backend and frontend for building voice agent applications. It's designed to be your starting point for each day's challenge task.
+## Voice AI Stack
 
+| Layer | Technology |
+| --- | --- |
+| Orchestration | LiveKit Agents for Python |
+| Speech to text | Deepgram Nova-3 |
+| Language model | Google Gemini 2.5 Flash |
+| Text to speech | Murf Falcon via the Murf LiveKit plugin, using `en-US-matthew` |
+| Turn handling | Silero VAD and LiveKit Multilingual Turn Detector |
+| Audio cleanup | LiveKit BVC background voice cancellation |
+| Web app | Next.js 15, React 19, TypeScript, Tailwind CSS, LiveKit Components |
+| Storage | Local JSON through `wellness_manager.py` |
+
+## Project Structure
+
+```text
+.
+├── backend/
+│   ├── src/
+│   │   ├── agent.py              # Active wellness agent and LiveKit entrypoint
+│   │   └── wellness_manager.py   # Check-in model, history, and summaries
+│   ├── wellness_log.json         # Local check-in history
+│   └── pyproject.toml
+├── frontend/
+│   ├── components/               # Voice controls, transcript, and session UI
+│   └── app-config.ts             # Wellness branding and interface options
+└── start_app.sh                  # Starts all local services on Unix-like systems
 ```
-falcon-tdova-nov25-livekit/
-├── backend/          # LiveKit Agents backend with Murf Falcon TTS
-├── frontend/         # React/Next.js frontend for voice interaction
-├── start_app.sh      # Convenience script to start all services
-└── README.md         # This file
-```
 
-### Backend
+## Getting Started
 
-The backend is based on [LiveKit's agent-starter-python](https://github.com/livekit-examples/agent-starter-python) with modifications to integrate **Murf Falcon TTS** for ultra-fast, high-quality voice synthesis.
-
-**Features:**
-
-- Complete voice AI agent framework using LiveKit Agents
-- Murf Falcon TTS integration for fastest text-to-speech
-- LiveKit Turn Detector for contextually-aware speaker detection
-- Background voice cancellation
-- Integrated metrics and logging
-- Complete test suite with evaluation framework
-- Production-ready Dockerfile
-
-[→ Backend Documentation](./backend/README.md)
-
-### Frontend
-
-The frontend is based on [LiveKit's agent-starter-react](https://github.com/livekit-examples/agent-starter-react), providing a modern, beautiful UI for interacting with your voice agents.
-
-**Features:**
-
-- Real-time voice interaction with LiveKit Agents
-- Camera video streaming support
-- Screen sharing capabilities
-- Audio visualization and level monitoring
-- Light/dark theme switching
-- Highly customizable branding and UI
-
-[→ Frontend Documentation](./frontend/README.md)
-
-## Quick Start
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- Python 3.9+ with [uv](https://docs.astral.sh/uv/) package manager
-- Node.js 18+ with pnpm
-- [LiveKit CLI](https://docs.livekit.io/home/cli/cli-setup) (optional but recommended)
-- [LiveKit Server](https://docs.livekit.io/home/self-hosting/local/) for local development
-
-### 1. Clone the Repository
+### 1. Clone This Branch
 
 ```bash
-git clone <your-repo-url>
-cd falcon-tdova-nov25-livekit
+git clone --branch day-3-wellness --single-branch \
+  https://github.com/Parth-Bisht-227/voice-agent-murf-falcon-10-day-challenge.git
+cd voice-agent-murf-falcon-10-day-challenge
 ```
 
-### 2. Backend Setup
+### 2. Install Prerequisites
+
+- Python 3.9 or newer and the [`uv`](https://docs.astral.sh/uv/) package manager
+- Node.js 18 or newer and `pnpm`
+- A LiveKit Cloud project, or `livekit-server` for local development
+- API credentials for Google Gemini, Murf, and Deepgram
+
+### 3. Configure the Backend
 
 ```bash
 cd backend
-
-# Install dependencies
-uv sync
-
-# Copy environment file and configure
 cp .env.example .env.local
-
-# Edit .env.local with your credentials:
-# - LIVEKIT_URL
-# - LIVEKIT_API_KEY
-# - LIVEKIT_API_SECRET
-# - MURF_API_KEY (for Falcon TTS)
-# - GOOGLE_API_KEY (for Gemini LLM)
-# - DEEPGRAM_API_KEY (for Deepgram STT)
-
-# Download required models
+uv sync
 uv run python src/agent.py download-files
 ```
 
-For LiveKit Cloud users, you can automatically populate credentials:
+Set these values in `backend/.env.local`:
 
-```bash
-lk cloud auth
-lk app env -w -d .env.local
+```dotenv
+LIVEKIT_URL=ws://127.0.0.1:7880
+LIVEKIT_API_KEY=devkey
+LIVEKIT_API_SECRET=secret
+GOOGLE_API_KEY=your_google_api_key
+MURF_API_KEY=your_murf_api_key
+DEEPGRAM_API_KEY=your_deepgram_api_key
 ```
 
-### 3. Frontend Setup
+### 4. Configure the Frontend
 
 ```bash
-cd frontend
-
-# Install dependencies
-pnpm install
-
-# Copy environment file and configure
+cd ../frontend
 cp .env.example .env.local
-
-# Edit .env.local with the same LiveKit credentials
+pnpm install
 ```
 
-### 4. Run the Application
+`frontend/.env.local` needs the same LiveKit connection values:
 
-#### Install livekit server
-
-```bash
-brew install livekit
+```dotenv
+LIVEKIT_URL=ws://127.0.0.1:7880
+LIVEKIT_API_KEY=devkey
+LIVEKIT_API_SECRET=secret
 ```
 
-You have two options:
+### 5. Run the App
 
-#### Option A: Use the convenience script (runs everything)
-
-```bash
-# From the root directory
-chmod +x start_app.sh
-./start_app.sh
-```
-
-This will start:
-
-- LiveKit Server (in dev mode)
-- Backend agent (listening for connections)
-- Frontend app (at http://localhost:3000)
-
-#### Option B: Run services individually
+For local LiveKit, start the three services in separate terminals from the
+repository root:
 
 ```bash
-# Terminal 1 - LiveKit Server
+# Terminal 1
 livekit-server --dev
 
-# Terminal 2 - Backend Agent
-cd backend
-uv run python src/agent.py dev
+# Terminal 2
+cd backend && uv run python src/agent.py dev
 
-# Terminal 3 - Frontend
-cd frontend
-pnpm dev
+# Terminal 3
+cd frontend && pnpm dev
 ```
 
-Then open http://localhost:3000 in your browser!
+Open [http://localhost:3000](http://localhost:3000), allow microphone access,
+and start the call.
 
-## Daily Challenge Tasks
+For LiveKit Cloud, replace the LiveKit values in both `.env.local` files with
+your cloud `wss://` URL and project credentials. Run only the backend and
+frontend commands; a local server is not needed.
 
-Each day, you'll receive a new task that builds upon your voice agent. The tasks will help you:
+## Example Prompts
 
-- Implement different personas and conversation styles
-- Add custom tools and capabilities
-- Integrate with external APIs
-- Build domain-specific agents (customer service, tutoring, etc.)
-- Optimize performance and user experience
+- “I'd like to do my daily check-in.”
+- “I'm feeling focused, around a seven out of ten.”
+- “My priorities are finishing the proposal and taking a short walk.”
+- “Can you summarize my recent check-ins?”
 
-**Stay tuned for daily task announcements!**
+## Demo Scope and Data
 
-## Documentation & Resources
-
-- [Murf Falcon TTS Documentation](https://murf.ai/api/docs/text-to-speech/streaming)
-- [LiveKit Agents Documentation](https://docs.livekit.io/agents)
-- [Original Backend Template](https://github.com/livekit-examples/agent-starter-python)
-- [Original Frontend Template](https://github.com/livekit-examples/agent-starter-react)
-
-## Testing
-
-The backend includes a comprehensive test suite:
-
-```bash
-cd backend
-uv run pytest
-```
-
-Learn more about testing voice agents in the [LiveKit testing documentation](https://docs.livekit.io/agents/build/testing/).
-
-## Contributing & Community
-
-This is a challenge repository, but we encourage collaboration and knowledge sharing!
-
-- Share your solutions and learnings on GitHub
-- Post about your progress on LinkedIn
-- Join the [LiveKit Community Slack](https://livekit.io/join-slack)
-- Connect with other challenge participants
-
-## License
-
-This project is based on MIT-licensed templates from LiveKit and includes integration with Murf Falcon. See individual LICENSE files in backend and frontend directories for details.
-
-## Have Fun!
-
-Remember, the goal is to learn, experiment, and build amazing voice AI agents. Don't hesitate to be creative and push the boundaries of what's possible with Murf Falcon and LiveKit!
-
-Good luck with the challenge!
+Check-ins are stored in `backend/wellness_log.json`. The branch includes sample
+entries, so clear the `entries` array if you want a fresh history. This local
+file is suitable for a challenge demo, but it is not a private, multi-user data
+store. The companion does not diagnose conditions or replace professional care.
 
 ---
 
-Built for the AI Voice Agents Challenge by murf.ai
+Built by [Parth Bisht](https://github.com/Parth-Bisht-227) for the Murf AI 10-Day Voice Agents Challenge.
