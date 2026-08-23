@@ -1,214 +1,148 @@
-# AI Voice Agents Challenge - Starter Repository
+# Day 8 — Naruto-Inspired Voice Game Master
 
-Welcome to the **AI Voice Agents Challenge** by [murf.ai](https://murf.ai)!
+An interactive voice adventure built for Day 8 of the **Murf Falcon 10-Day Voice AI Agent Challenge**.
 
-## About the Challenge
+This project turns a LiveKit voice session into a fast-paced survival encounter. The player enters the Forest of Death carrying the Heaven Scroll, describes each move aloud, and hears the Game Master narrate the consequences in real time.
 
-We just launched **Murf Falcon** – the consistently fastest TTS API, and you're going to be among the first to test it out in ways never thought before!
+> This is an unofficial fan-made technical demo. It is not affiliated with or endorsed by the creators or rights holders of Naruto.
 
-**Build 10 AI Voice Agents over the course of 10 Days** along with help from our devs and the community champs, and win rewards!
+## Experience
 
-### How It Works
+The agent plays a strict Chunin Exam proctor and keeps each exchange short, dramatic, and suitable for voice.
 
-- One task to be provided everyday along with a GitHub repo for reference
-- Build a voice agent with specific personas and skills
-- Post on GitHub and share with the world on LinkedIn!
+1. The agent opens with an ambush in the Forest of Death.
+2. The player responds with a dodge, attack, Ninjutsu, Taijutsu, Genjutsu, or another creative action.
+3. High-stakes actions call a real d20 tool instead of relying on an invented result.
+4. Rolls from 1–8 fail or trigger a counter; rolls from 9–20 succeed.
+5. The Game Master narrates the outcome and asks what the player does next.
 
-## Repository Structure
+The adventure can also be restarted during the same voice session.
 
-This is a **monorepo** that contains both the backend and frontend for building voice agent applications. It's designed to be your starting point for each day's challenge task.
+## Features
 
+- Automatic spoken opening scene after the player connects
+- Concise, anime-inspired narration optimized for live conversation
+- Tool-backed d20 checks with critical results on 1 and 20
+- Naruto-style classification of magic, combat, and illusion actions
+- In-memory state for the active adventure and latest roll
+- Voice activity detection, multilingual turn detection, and preemptive replies
+- LiveKit usage metrics logged when the session shuts down
+- Next.js voice client with transcript, chat, camera, and screen sharing
+
+## Voice AI Stack
+
+| Layer | Implementation |
+| --- | --- |
+| Real-time orchestration | LiveKit Agents for Python |
+| Speech to text | Deepgram Nova-3 |
+| Language model | Google Gemini 2.5 Flash, temperature `0.8` |
+| Text to speech | Murf Falcon, `en-US-miles`, `Narrative`, speed `1.1` |
+| Voice activity detection | Silero VAD |
+| Turn detection | LiveKit Multilingual Turn Detector |
+| Audio cleanup | LiveKit BVC noise cancellation |
+| Web client | Next.js 15, React 19, TypeScript, and LiveKit components |
+
+## Agent Tools
+
+| Tool | Purpose |
+| --- | --- |
+| `roll_check(skill_name)` | Rolls a d20 for an attack, dodge, or ninja skill |
+| `restart_adventures()` | Resets the lightweight game state for a new run |
+
+## Key Files
+
+```text
+backend/src/voice_game_master_agent.py  # Persona, tools, and voice worker
+backend/src/story_manager.py            # Dice mechanics and session state
+backend/.env.example                    # Backend environment template
+frontend/                               # LiveKit Next.js voice interface
 ```
-falcon-tdova-nov25-livekit/
-├── backend/          # LiveKit Agents backend with Murf Falcon TTS
-├── frontend/         # React/Next.js frontend for voice interaction
-├── start_app.sh      # Convenience script to start all services
-└── README.md         # This file
-```
 
-### Backend
+## Getting Started
 
-The backend is based on [LiveKit's agent-starter-python](https://github.com/livekit-examples/agent-starter-python) with modifications to integrate **Murf Falcon TTS** for ultra-fast, high-quality voice synthesis.
+You need Python 3.9+, [`uv`](https://docs.astral.sh/uv/), Node.js, `pnpm` 10, a local LiveKit Server or LiveKit Cloud project, and API keys for Google Gemini, Murf, and Deepgram.
 
-**Features:**
-
-- Complete voice AI agent framework using LiveKit Agents
-- Murf Falcon TTS integration for fastest text-to-speech
-- LiveKit Turn Detector for contextually-aware speaker detection
-- Background voice cancellation
-- Integrated metrics and logging
-- Complete test suite with evaluation framework
-- Production-ready Dockerfile
-
-[→ Backend Documentation](./backend/README.md)
-
-### Frontend
-
-The frontend is based on [LiveKit's agent-starter-react](https://github.com/livekit-examples/agent-starter-react), providing a modern, beautiful UI for interacting with your voice agents.
-
-**Features:**
-
-- Real-time voice interaction with LiveKit Agents
-- Camera video streaming support
-- Screen sharing capabilities
-- Audio visualization and level monitoring
-- Light/dark theme switching
-- Highly customizable branding and UI
-
-[→ Frontend Documentation](./frontend/README.md)
-
-## Quick Start
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- Python 3.9+ with [uv](https://docs.astral.sh/uv/) package manager
-- Node.js 18+ with pnpm
-- [LiveKit CLI](https://docs.livekit.io/home/cli/cli-setup) (optional but recommended)
-- [LiveKit Server](https://docs.livekit.io/home/self-hosting/local/) for local development
-
-### 1. Clone the Repository
+### 1. Clone this branch
 
 ```bash
-git clone <your-repo-url>
-cd falcon-tdova-nov25-livekit
+git clone --branch day-8-voice-game-master-agent --single-branch \
+  https://github.com/Parth-Bisht-227/voice-agent-murf-falcon-10-day-challenge.git
+cd voice-agent-murf-falcon-10-day-challenge
 ```
 
-### 2. Backend Setup
+### 2. Configure the backend
 
 ```bash
 cd backend
-
-# Install dependencies
-uv sync
-
-# Copy environment file and configure
 cp .env.example .env.local
-
-# Edit .env.local with your credentials:
-# - LIVEKIT_URL
-# - LIVEKIT_API_KEY
-# - LIVEKIT_API_SECRET
-# - MURF_API_KEY (for Falcon TTS)
-# - GOOGLE_API_KEY (for Gemini LLM)
-# - DEEPGRAM_API_KEY (for Deepgram STT)
-
-# Download required models
-uv run python src/agent.py download-files
+uv sync --locked
 ```
 
-For LiveKit Cloud users, you can automatically populate credentials:
+On PowerShell, use `Copy-Item .env.example .env.local` instead of `cp`.
+
+Fill in `backend/.env.local`:
+
+```env
+LIVEKIT_URL=ws://127.0.0.1:7880
+LIVEKIT_API_KEY=devkey
+LIVEKIT_API_SECRET=secret
+GOOGLE_API_KEY=your_google_api_key
+MURF_API_KEY=your_murf_api_key
+DEEPGRAM_API_KEY=your_deepgram_api_key
+```
+
+Download the Silero and turn-detection model files once:
 
 ```bash
-lk cloud auth
-lk app env -w -d .env.local
+uv run python src/voice_game_master_agent.py download-files
 ```
 
-### 3. Frontend Setup
+### 3. Configure the frontend
+
+From the repository root:
 
 ```bash
 cd frontend
-
-# Install dependencies
-pnpm install
-
-# Copy environment file and configure
 cp .env.example .env.local
-
-# Edit .env.local with the same LiveKit credentials
+pnpm install
 ```
 
-### 4. Run the Application
+For local LiveKit, give the frontend the same `ws://127.0.0.1:7880`, `devkey`, and `secret` values used by the backend.
 
-#### Install livekit server
+### 4. Run locally
 
-```bash
-brew install livekit
-```
-
-You have two options:
-
-#### Option A: Use the convenience script (runs everything)
+Start each process in its own terminal:
 
 ```bash
-# From the root directory
-chmod +x start_app.sh
-./start_app.sh
-```
-
-This will start:
-
-- LiveKit Server (in dev mode)
-- Backend agent (listening for connections)
-- Frontend app (at http://localhost:3000)
-
-#### Option B: Run services individually
-
-```bash
-# Terminal 1 - LiveKit Server
+# Terminal 1
 livekit-server --dev
 
-# Terminal 2 - Backend Agent
-cd backend
-uv run python src/agent.py dev
+# Terminal 2, from backend/
+uv run python src/voice_game_master_agent.py dev
 
-# Terminal 3 - Frontend
-cd frontend
+# Terminal 3, from frontend/
 pnpm dev
 ```
 
-Then open http://localhost:3000 in your browser!
+Open [http://localhost:3000](http://localhost:3000), start the call, and allow microphone access.
 
-## Daily Challenge Tasks
+For LiveKit Cloud, skip the local server and put the Cloud `wss://` URL, API key, and API secret in both `.env.local` files. Provider keys stay in the backend file only.
 
-Each day, you'll receive a new task that builds upon your voice agent. The tasks will help you:
+## Try Saying
 
-- Implement different personas and conversation styles
-- Add custom tools and capabilities
-- Integrate with external APIs
-- Build domain-specific agents (customer service, tutoring, etc.)
-- Optimize performance and user experience
+- “I create three shadow clones and surround them.”
+- “I dodge the kunai and run toward the tower.”
+- “I use a fire-style attack on the ninja above me.”
+- “Restart the adventure.”
 
-**Stay tuned for daily task announcements!**
+## Demo Scope
 
-## Documentation & Resources
-
-- [Murf Falcon TTS Documentation](https://murf.ai/api/docs/text-to-speech/streaming)
-- [LiveKit Agents Documentation](https://docs.livekit.io/agents)
-- [Original Backend Template](https://github.com/livekit-examples/agent-starter-python)
-- [Original Frontend Template](https://github.com/livekit-examples/agent-starter-react)
-
-## Testing
-
-The backend includes a comprehensive test suite:
-
-```bash
-cd backend
-uv run pytest
-```
-
-Learn more about testing voice agents in the [LiveKit testing documentation](https://docs.livekit.io/agents/build/testing/).
-
-## Contributing & Community
-
-This is a challenge repository, but we encourage collaboration and knowledge sharing!
-
-- Share your solutions and learnings on GitHub
-- Post about your progress on LinkedIn
-- Join the [LiveKit Community Slack](https://livekit.io/join-slack)
-- Connect with other challenge participants
+The language model carries the evolving narrative in the current conversation. `StoryManager` provides randomness and remembers only whether an adventure is active and the latest roll; there is no database, account system, long-term save file, or deterministic campaign engine.
 
 ## License
 
-This project is based on MIT-licensed templates from LiveKit and includes integration with Murf Falcon. See individual LICENSE files in backend and frontend directories for details.
-
-## Have Fun!
-
-Remember, the goal is to learn, experiment, and build amazing voice AI agents. Don't hesitate to be creative and push the boundaries of what's possible with Murf Falcon and LiveKit!
-
-Good luck with the challenge!
+Available under the [MIT License](./LICENSE).
 
 ---
 
-Built for the AI Voice Agents Challenge by murf.ai
+Built by Parth Bisht for the Murf Falcon 10-Day Voice AI Agent Challenge.
